@@ -1,0 +1,220 @@
+@page "/profiles"
+@layout AuthenticatedLayout
+@using EDGAJ.Models
+@using EDGAJ.Services
+@using System.ComponentModel.DataAnnotations
+@inject UserProfileService ProfileService
+@rendermode InteractiveServer
+
+<PageTitle>Profiles - EDGAJ</PageTitle>
+
+<div class="profiles-container">
+    <div class="page-header">
+        <h1 class="page-title">Investment Profiles</h1>
+        <button class="btn btn-primary" @onclick="ShowCreateForm">Create New Profile</button>
+    </div>
+
+    @if (showCreateForm)
+    {
+        <div class="form-card">
+            <h2>@(editingProfile?.Id > 0 ? "Edit" : "Create") Profile</h2>
+            <EditForm Model="@profileModel" OnValidSubmit="@HandleSaveProfile">
+                <DataAnnotationsValidator />
+                
+                <div class="form-group">
+                    <label class="form-label">Name *</label>
+                    <InputText @bind-Value="profileModel.Name" class="form-control" />
+                    <ValidationMessage For="@(() => profileModel.Name)" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email *</label>
+                    <InputText type="email" @bind-Value="profileModel.Email" class="form-control" />
+                    <ValidationMessage For="@(() => profileModel.Email)" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Risk Tolerance *</label>
+                    <InputSelect @bind-Value="profileModel.RiskTolerance" class="form-control">
+                        <option value="@RiskTolerance.Conservative">Conservative</option>
+                        <option value="@RiskTolerance.Moderate">Moderate</option>
+                        <option value="@RiskTolerance.Aggressive">Aggressive</option>
+                    </InputSelect>
+                    <ValidationMessage For="@(() => profileModel.RiskTolerance)" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Investment Amount ($) *</label>
+                    <InputNumber @bind-Value="profileModel.InvestmentAmount" class="form-control" />
+                    <ValidationMessage For="@(() => profileModel.InvestmentAmount)" />
+                </div>
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert alert-danger">@errorMessage</div>
+                }
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-secondary" @onclick="CancelEdit">Cancel</button>
+                </div>
+            </EditForm>
+        </div>
+    }
+
+    <div class="profiles-list">
+        @if (profiles.Any())
+        {
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Risk Tolerance</th>
+                            <th>Investment Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var profile in profiles)
+                        {
+                            <tr>
+                                <td>@profile.Name</td>
+                                <td>@profile.Email</td>
+                                <td>@profile.RiskTolerance</td>
+                                <td>$@profile.InvestmentAmount.ToString("N2")</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" @onclick="() => EditProfile(profile)">Edit</button>
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteProfile(profile.Id)">Delete</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <p>No profiles found. Create your first investment profile to get started.</p>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private List<UserProfile> profiles = new();
+    private bool showCreateForm = false;
+    private UserProfile? editingProfile;
+    private string? errorMessage;
+    private ProfileFormModel profileModel = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProfiles();
+    }
+
+    private async Task LoadProfiles()
+    {
+        profiles = await ProfileService.GetAllProfilesAsync();
+    }
+
+    private void ShowCreateForm()
+    {
+        editingProfile = null;
+        profileModel = new ProfileFormModel();
+        showCreateForm = true;
+        errorMessage = null;
+    }
+
+    private void EditProfile(UserProfile profile)
+    {
+        editingProfile = profile;
+        profileModel = new ProfileFormModel
+        {
+            Name = profile.Name,
+            Email = profile.Email,
+            RiskTolerance = profile.RiskTolerance,
+            InvestmentAmount = profile.InvestmentAmount
+        };
+        showCreateForm = true;
+        errorMessage = null;
+    }
+
+    private async Task HandleSaveProfile()
+    {
+        errorMessage = null;
+
+        if (!ProfileService.ValidateEmail(profileModel.Email))
+        {
+            errorMessage = "Please enter a valid email address.";
+            return;
+        }
+
+        try
+        {
+            if (editingProfile?.Id > 0)
+            {
+                editingProfile.Name = profileModel.Name;
+                editingProfile.Email = profileModel.Email;
+                editingProfile.RiskTolerance = profileModel.RiskTolerance;
+                editingProfile.InvestmentAmount = profileModel.InvestmentAmount;
+                await ProfileService.UpdateProfileAsync(editingProfile);
+            }
+            else
+            {
+                var newProfile = new UserProfile
+                {
+                    Name = profileModel.Name,
+                    Email = profileModel.Email,
+                    RiskTolerance = profileModel.RiskTolerance,
+                    InvestmentAmount = profileModel.InvestmentAmount
+                };
+                await ProfileService.CreateProfileAsync(newProfile);
+            }
+
+            showCreateForm = false;
+            await LoadProfiles();
+        }
+        catch
+        {
+            errorMessage = "An error occurred while saving the profile.";
+        }
+    }
+
+    private async Task DeleteProfile(int id)
+    {
+        if (await ProfileService.DeleteProfileAsync(id))
+        {
+            await LoadProfiles();
+        }
+    }
+
+    private void CancelEdit()
+    {
+        showCreateForm = false;
+        editingProfile = null;
+        profileModel = new ProfileFormModel();
+        errorMessage = null;
+    }
+
+    private class ProfileFormModel
+    {
+        [Required(ErrorMessage = "Name is required")]
+        [StringLength(100)]
+        public string Name { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Email is required")]
+        [EmailAddress(ErrorMessage = "Invalid email format")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required]
+        public RiskTolerance RiskTolerance { get; set; } = RiskTolerance.Moderate;
+
+        [Required(ErrorMessage = "Investment amount is required")]
+        [Range(0.01, double.MaxValue, ErrorMessage = "Investment amount must be positive")]
+        public decimal InvestmentAmount { get; set; }
+    }
+}
+

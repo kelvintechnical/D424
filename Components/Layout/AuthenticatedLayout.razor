@@ -1,0 +1,44 @@
+@inherits LayoutComponentBase
+@using EDGAJ.Services
+@inject AuthenticationService AuthService
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+@if (!AuthService.IsAuthenticated)
+{
+    <RedirectToLogin />
+}
+else
+{
+    <div class="page">
+        <div class="sidebar">
+            <NavMenu />
+        </div>
+
+        <main>
+            <div class="top-row px-4">
+                <span class="welcome-text">Welcome, @AuthService.CurrentUsername</span>
+                <button class="btn btn-outline-danger btn-sm" @onclick="HandleLogout">Logout</button>
+            </div>
+
+            <article class="content px-4">
+                @Body
+            </article>
+        </main>
+    </div>
+}
+
+@code {
+    private bool IsLoginPage()
+    {
+        var uri = Navigation.Uri;
+        return uri.EndsWith("/login") || uri.EndsWith("/login/");
+    }
+
+    private void HandleLogout()
+    {
+        AuthService.Logout();
+        Navigation.NavigateTo("/login", forceLoad: true);
+    }
+}
+

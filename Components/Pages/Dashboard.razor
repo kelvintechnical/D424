@@ -1,0 +1,372 @@
+@page "/dashboard"
+@page "/"
+@layout AuthenticatedLayout
+@using EDGAJ.Models
+@using EDGAJ.Services
+@using EDGAJ.Data
+@inject UserProfileService ProfileService
+@inject StockService StockService
+@inject RecommendationService RecommendationService
+@inject ApplicationDbContext DbContext
+@rendermode InteractiveServer
+
+<PageTitle>Dashboard - EDGAJ</PageTitle>
+
+<div class="dashboard-container">
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-subtitle">Welcome to EDGAJ - Every Dollar Gets A Job</p>
+
+    <!-- Hero Metric: Monthly Dividend Income -->
+    @if (latestProfile != null && latestRecommendations.Any())
+    {
+        <div class="hero-metric-card">
+            <div class="hero-label">Your Potential Monthly Dividend Income</div>
+            <div class="hero-value">$@monthlyDividendIncome.ToString("F2")</div>
+            <div class="hero-subtext">Based on your latest recommendations</div>
+        </div>
+
+        <!-- Goal Progress -->
+        <div class="goal-progress-card">
+            <h3>Goal Progress</h3>
+            <div class="expense-input-section">
+                <label>Enter your monthly expenses to see coverage:</label>
+                <div class="input-group">
+                    <span class="input-prefix">$</span>
+                    <InputNumber @bind-Value="monthlyExpenses" @bind-Value:event="oninput" class="form-control expense-input" placeholder="0.00" />
+                </div>
+            </div>
+            @if (monthlyExpenses > 0)
+            {
+                var daysCovered = (monthlyDividendIncome / monthlyExpenses) * 30;
+                <div class="progress-display">
+                    <div class="progress-label">Your dividends would cover <strong>@daysCovered.ToString("F1") days</strong> of expenses per month</div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" style="width: @(Math.Min(100, (daysCovered / 30) * 100))%"></div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="progress-hint">Enter your monthly expenses above to see how many days your dividends would cover</div>
+            }
+        </div>
+
+        <!-- Investment Impact Visual -->
+        <div class="impact-card">
+            <h3>Investment Impact</h3>
+            <div class="impact-content">
+                <p class="impact-text">
+                    If you invest <strong>$@latestProfile.InvestmentAmount.ToString("N2")</strong> as recommended, 
+                    you'd own approximately <strong>@estimatedShares.ToString("N0") shares</strong>
+                </p>
+                <p class="impact-subtext">These shares work 24/7 earning dividends while you sleep 💤</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="hero-metric-card empty-state">
+            <div class="hero-label">Your Potential Monthly Dividend Income</div>
+            <div class="hero-value">$0.00</div>
+            <div class="hero-subtext">Create a profile and get recommendations to see your potential income</div>
+        </div>
+    }
+
+    <!-- Spending Insights Section -->
+    <div class="spending-insights-card">
+        <h2>💰 Spending Insights</h2>
+        <p class="section-description">See the opportunity cost of your spending - what dividends you could earn instead</p>
+        
+        <div class="spending-form">
+            <div class="spending-row">
+                <label>🍽️ Dining Out ($/month)</label>
+                <InputNumber @bind-Value="spendingData.DiningOut" @bind-Value:event="oninput" class="form-control spending-input" placeholder="0" />
+            </div>
+            <div class="spending-row">
+                <label>☕ Coffee Shops ($/month)</label>
+                <InputNumber @bind-Value="spendingData.CoffeeShops" @bind-Value:event="oninput" class="form-control spending-input" placeholder="0" />
+            </div>
+            <div class="spending-row">
+                <label>⛽ Gas/Transportation ($/month)</label>
+                <InputNumber @bind-Value="spendingData.GasTransportation" @bind-Value:event="oninput" class="form-control spending-input" placeholder="0" />
+            </div>
+            <div class="spending-row">
+                <label>🛒 Groceries ($/month)</label>
+                <InputNumber @bind-Value="spendingData.Groceries" @bind-Value:event="oninput" class="form-control spending-input" placeholder="0" />
+            </div>
+            <div class="spending-row">
+                <label>🎬 Entertainment ($/month)</label>
+                <InputNumber @bind-Value="spendingData.Entertainment" @bind-Value:event="oninput" class="form-control spending-input" placeholder="0" />
+            </div>
+            <div class="spending-row">
+                <label>🛍️ Shopping ($/month)</label>
+                <InputNumber @bind-Value="spendingData.Shopping" @bind-Value:event="oninput" class="form-control spending-input" placeholder="0" />
+            </div>
+        </div>
+
+        <!-- Opportunity Cost Results -->
+        @if (HasAnySpending())
+        {
+            <div class="insights-results">
+                <h3>Opportunity Cost Analysis</h3>
+                @foreach (var insight in GetSpendingInsights())
+                {
+                    <div class="insight-item">
+                        <div class="insight-header">
+                            <span class="insight-category">@insight.Category</span>
+                            <span class="insight-amount">$@insight.MonthlySpend.ToString("F2")/month</span>
+                        </div>
+                        <div class="insight-calculation">
+                            $@insight.MonthlySpend.ToString("F2") × 12 × @insight.Yield.ToString("F2")% yield ÷ 12 = 
+                            <strong>$@insight.MonthlyDividend.ToString("F2")/month</strong>
+                        </div>
+                        <div class="insight-stocks">
+                            <span class="insight-label">Recommended stocks:</span>
+                            @foreach (var stock in insight.MatchingStocks)
+                            {
+                                <span class="stock-badge">@stock.TickerSymbol (@stock.DividendYield.ToString("F2")%)</span>
+                            }
+                        </div>
+                        <div class="insight-benefit">@insight.BenefitMessage</div>
+                    </div>
+                }
+                <div class="total-opportunity">
+                    <strong>Total Opportunity: $@GetTotalMonthlyDividend().ToString("F2")/month in dividends</strong>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">👤</div>
+            <div class="stat-content">
+                <h3>@totalProfiles</h3>
+                <p>Investment Profiles</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">📈</div>
+            <div class="stat-content">
+                <h3>@totalStocks</h3>
+                <p>Available Stocks</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">💡</div>
+            <div class="stat-content">
+                <h3>@totalRecommendations</h3>
+                <p>Recommendations</p>
+            </div>
+        </div>
+
+        @if (averageYield > 0)
+        {
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-content">
+                    <h3>@averageYield.ToString("F2")%</h3>
+                    <p>Avg Dividend Yield</p>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Call-to-Action Buttons -->
+    <div class="cta-section">
+        <h2>Get Started</h2>
+        <div class="cta-buttons">
+            <a href="/profiles" class="cta-btn primary">
+                <span>➕</span> Create Investment Profile
+            </a>
+            <a href="/recommendations" class="cta-btn primary">
+                <span>💡</span> Get Recommendations
+            </a>
+            <a href="/stocks" class="cta-btn secondary">
+                <span>📈</span> Browse Dividend Stocks
+            </a>
+        </div>
+    </div>
+</div>
+
+@code {
+    private int totalProfiles = 0;
+    private int totalStocks = 0;
+    private int totalRecommendations = 0;
+    private decimal averageYield = 0;
+    private decimal monthlyDividendIncome = 0;
+    private decimal monthlyExpenses = 0;
+    private UserProfile? latestProfile;
+    private List<Recommendation> latestRecommendations = new();
+    private List<Stock> allStocks = new();
+    private SpendingProfile spendingData = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var profiles = await ProfileService.GetAllProfilesAsync();
+            totalProfiles = profiles.Count;
+            latestProfile = profiles.OrderByDescending(p => p.CreatedAt).FirstOrDefault();
+
+            var stocks = await StockService.GetAllStocksAsync();
+            totalStocks = stocks.Count;
+            allStocks = stocks;
+
+            var recommendations = await RecommendationService.GetAllRecommendationsAsync();
+            totalRecommendations = recommendations.Count;
+
+            if (latestProfile != null)
+            {
+                latestRecommendations = await RecommendationService.GetRecommendationsByProfileAsync(latestProfile.Id);
+                if (latestRecommendations.Any())
+                {
+                    averageYield = latestRecommendations.Average(r => r.Stock.DividendYield);
+                    monthlyDividendIncome = (latestProfile.InvestmentAmount * (averageYield / 100m)) / 12m;
+                }
+            }
+        }
+        catch
+        {
+            // Handle errors gracefully
+        }
+    }
+
+    private bool HasAnySpending()
+    {
+        return spendingData.DiningOut > 0 || spendingData.CoffeeShops > 0 || 
+               spendingData.GasTransportation > 0 || spendingData.Groceries > 0 || 
+               spendingData.Entertainment > 0 || spendingData.Shopping > 0;
+    }
+
+    private decimal GetTotalMonthlyDividend()
+    {
+        return GetSpendingInsights().Sum(i => i.MonthlyDividend);
+    }
+
+    private List<SpendingInsight> GetSpendingInsights()
+    {
+        var insights = new List<SpendingInsight>();
+
+        // Dining Out → Consumer Staples (PEP, KO, MCD)
+        if (spendingData.DiningOut > 0)
+        {
+            var stocks = allStocks.Where(s => s.Sector == "Consumer Staples" || s.TickerSymbol == "MCD").Take(3).ToList();
+            var avgYield = stocks.Any() ? stocks.Average(s => s.DividendYield) : 3.0m;
+            var monthlyDiv = (spendingData.DiningOut * 12 * (avgYield / 100m)) / 12m;
+            insights.Add(new SpendingInsight
+            {
+                Category = "Dining Out",
+                MonthlySpend = spendingData.DiningOut,
+                Yield = avgYield,
+                MonthlyDividend = monthlyDiv,
+                MatchingStocks = stocks,
+                BenefitMessage = $"Investing that in restaurant/food stocks would generate ${monthlyDiv:F2}/month in dividends = {(monthlyDiv / (spendingData.DiningOut / 10)):F1} free meals per month"
+            });
+        }
+
+        // Coffee → Consumer Staples (KO, PEP) or Consumer Discretionary
+        if (spendingData.CoffeeShops > 0)
+        {
+            var stocks = allStocks.Where(s => s.Sector == "Consumer Staples").Take(2).ToList();
+            var avgYield = stocks.Any() ? stocks.Average(s => s.DividendYield) : 3.0m;
+            var monthlyDiv = (spendingData.CoffeeShops * 12 * (avgYield / 100m)) / 12m;
+            insights.Add(new SpendingInsight
+            {
+                Category = "Coffee Shops",
+                MonthlySpend = spendingData.CoffeeShops,
+                Yield = avgYield,
+                MonthlyDividend = monthlyDiv,
+                MatchingStocks = stocks,
+                BenefitMessage = $"Your coffee spending could buy consumer goods stocks generating ${monthlyDiv:F2}/month in dividends"
+            });
+        }
+
+        // Gas → Energy sector
+        if (spendingData.GasTransportation > 0)
+        {
+            var stocks = allStocks.Where(s => s.Sector == "Energy").Take(3).ToList();
+            var avgYield = stocks.Any() ? stocks.Average(s => s.DividendYield) : 4.0m;
+            var monthlyDiv = (spendingData.GasTransportation * 12 * (avgYield / 100m)) / 12m;
+            insights.Add(new SpendingInsight
+            {
+                Category = "Gas/Transportation",
+                MonthlySpend = spendingData.GasTransportation,
+                Yield = avgYield,
+                MonthlyDividend = monthlyDiv,
+                MatchingStocks = stocks,
+                BenefitMessage = $"Your gas spending could buy energy stocks (like XOM, CVX) generating ${monthlyDiv:F2}/month in dividends"
+            });
+        }
+
+        // Groceries → Consumer Staples
+        if (spendingData.Groceries > 0)
+        {
+            var stocks = allStocks.Where(s => s.Sector == "Consumer Staples").Take(3).ToList();
+            var avgYield = stocks.Any() ? stocks.Average(s => s.DividendYield) : 3.0m;
+            var monthlyDiv = (spendingData.Groceries * 12 * (avgYield / 100m)) / 12m;
+            insights.Add(new SpendingInsight
+            {
+                Category = "Groceries",
+                MonthlySpend = spendingData.Groceries,
+                Yield = avgYield,
+                MonthlyDividend = monthlyDiv,
+                MatchingStocks = stocks,
+                BenefitMessage = $"Investing in consumer staples stocks (PG, KO, PEP) would generate ${monthlyDiv:F2}/month in dividends"
+            });
+        }
+
+        // Entertainment → Technology
+        if (spendingData.Entertainment > 0)
+        {
+            var stocks = allStocks.Where(s => s.Sector == "Technology" || s.Sector == "Entertainment").Take(3).ToList();
+            var avgYield = stocks.Any() ? stocks.Average(s => s.DividendYield) : 1.5m;
+            var monthlyDiv = (spendingData.Entertainment * 12 * (avgYield / 100m)) / 12m;
+            insights.Add(new SpendingInsight
+            {
+                Category = "Entertainment",
+                MonthlySpend = spendingData.Entertainment,
+                Yield = avgYield,
+                MonthlyDividend = monthlyDiv,
+                MatchingStocks = stocks,
+                BenefitMessage = $"Tech stocks (AAPL, MSFT, DIS) could generate ${monthlyDiv:F2}/month in dividends from your entertainment budget"
+            });
+        }
+
+        // Shopping → Retail
+        if (spendingData.Shopping > 0)
+        {
+            var stocks = allStocks.Where(s => s.Sector == "Retail" || s.TickerSymbol == "WMT" || s.TickerSymbol == "HD").Take(3).ToList();
+            var avgYield = stocks.Any() ? stocks.Average(s => s.DividendYield) : 2.0m;
+            var monthlyDiv = (spendingData.Shopping * 12 * (avgYield / 100m)) / 12m;
+            insights.Add(new SpendingInsight
+            {
+                Category = "Shopping",
+                MonthlySpend = spendingData.Shopping,
+                Yield = avgYield,
+                MonthlyDividend = monthlyDiv,
+                MatchingStocks = stocks,
+                BenefitMessage = $"Retail stocks (WMT, HD) could generate ${monthlyDiv:F2}/month in dividends"
+            });
+        }
+
+        return insights;
+    }
+
+    private decimal estimatedShares => latestProfile != null && latestProfile.InvestmentAmount > 0 
+        ? latestProfile.InvestmentAmount / 50m // Estimate $50/share average
+        : 0;
+
+    private class SpendingInsight
+    {
+        public string Category { get; set; } = string.Empty;
+        public decimal MonthlySpend { get; set; }
+        public decimal Yield { get; set; }
+        public decimal MonthlyDividend { get; set; }
+        public List<Stock> MatchingStocks { get; set; } = new();
+        public string BenefitMessage { get; set; } = string.Empty;
+    }
+}

@@ -1,0 +1,135 @@
+@page "/recommendations"
+@layout AuthenticatedLayout
+@using EDGAJ.Models
+@using EDGAJ.Services
+@inject UserProfileService ProfileService
+@inject RecommendationService RecommendationService
+@rendermode InteractiveServer
+
+<PageTitle>Recommendations - EDGAJ</PageTitle>
+
+<div class="recommendations-container">
+    <h1 class="page-title">Generate Recommendations</h1>
+
+    <div class="generate-section">
+        <div class="form-card">
+            <h2>Select Profile</h2>
+            @if (profiles.Any())
+            {
+                <div class="form-group">
+                    <label class="form-label">Choose an investment profile:</label>
+                    <InputSelect @bind-Value="selectedProfileId" class="form-control">
+                        <option value="0">-- Select a profile --</option>
+                        @foreach (var profile in profiles)
+                        {
+                            <option value="@profile.Id">@profile.Name (@profile.RiskTolerance)</option>
+                        }
+                    </InputSelect>
+                </div>
+
+                <button class="btn btn-primary" @onclick="GenerateRecommendations" disabled="@isGenerating">
+                    @if (isGenerating)
+                    {
+                        <span>Generating...</span>
+                    }
+                    else
+                    {
+                        <span>Generate Recommendations</span>
+                    }
+                </button>
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert alert-danger">@errorMessage</div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    <p>No profiles found. Please <a href="/profiles">create a profile</a> first.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (recommendations.Any())
+    {
+        <div class="recommendations-section">
+            <h2>Your Recommendations</h2>
+            <div class="recommendations-grid">
+                @foreach (var rec in recommendations)
+                {
+                    <div class="recommendation-card">
+                        <div class="rec-header">
+                            <h3>@rec.Stock.TickerSymbol</h3>
+                            <span class="risk-badge risk-@rec.Stock.RiskLevel.ToString().ToLower()">
+                                @rec.Stock.RiskLevel
+                            </span>
+                        </div>
+                        <h4 class="rec-company">@rec.Stock.CompanyName</h4>
+                        <div class="rec-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Sector:</span>
+                                <span class="detail-value">@rec.Stock.Sector</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Dividend Yield:</span>
+                                <span class="detail-value yield">@rec.Stock.DividendYield.ToString("F2")%</span>
+                            </div>
+                        </div>
+                        <div class="rec-rationale">
+                            <strong>Why this stock:</strong>
+                            <p>@rec.Rationale</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<UserProfile> profiles = new();
+    private List<Recommendation> recommendations = new();
+    private int selectedProfileId = 0;
+    private bool isGenerating = false;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProfiles();
+    }
+
+    private async Task LoadProfiles()
+    {
+        profiles = await ProfileService.GetAllProfilesAsync();
+    }
+
+    private async Task GenerateRecommendations()
+    {
+        if (selectedProfileId == 0)
+        {
+            errorMessage = "Please select a profile.";
+            return;
+        }
+
+        isGenerating = true;
+        errorMessage = null;
+
+        try
+        {
+            recommendations = await RecommendationService.GenerateRecommendationsAsync(selectedProfileId);
+            // Reload to get full data with navigation properties
+            recommendations = await RecommendationService.GetRecommendationsByProfileAsync(selectedProfileId);
+        }
+        catch
+        {
+            errorMessage = "An error occurred while generating recommendations.";
+        }
+        finally
+        {
+            isGenerating = false;
+        }
+    }
+}
+

@@ -1,0 +1,248 @@
+.recommendations-container {
+    padding: 1.5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.page-title {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #6B46C1;
+    margin-bottom: 2rem;
+}
+
+.generate-section {
+    margin-bottom: 3rem;
+}
+
+.form-card {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.form-card h2 {
+    font-size: 1.5rem;
+    color: #374151;
+    margin-bottom: 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #374151;
+    font-size: 0.95rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.875rem;
+    font-size: 1rem;
+    border: 2px solid #E5E7EB;
+    border-radius: 8px;
+    min-height: 44px; /* Touch-friendly */
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #6B46C1;
+    box-shadow: 0 0 0 3px rgba(107, 70, 193, 0.1);
+}
+
+.btn {
+    padding: 0.875rem 1.5rem;
+    font-size: 1rem;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    min-height: 44px; /* Touch-friendly */
+    transition: all 0.2s;
+}
+
+.btn-primary {
+    background-color: #6B46C1;
+    color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background-color: #5B21B6;
+}
+
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.recommendations-section {
+    margin-top: 2rem;
+}
+
+.recommendations-section h2 {
+    font-size: 1.75rem;
+    color: #374151;
+    margin-bottom: 1.5rem;
+}
+
+.recommendations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+}
+
+.recommendation-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border-left: 4px solid #6B46C1;
+}
+
+.rec-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.rec-header h3 {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #6B46C1;
+    margin: 0;
+}
+
+.risk-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.risk-low {
+    background-color: #D1FAE5;
+    color: #065F46;
+}
+
+.risk-medium {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+.risk-high {
+    background-color: #FEE2E2;
+    color: #991B1B;
+}
+
+.rec-company {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #374151;
+    margin: 0.5rem 0;
+}
+
+.rec-details {
+    margin: 1rem 0;
+}
+
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.detail-label {
+    font-weight: 500;
+    color: #6B7280;
+}
+
+.detail-value {
+    color: #374151;
+    font-weight: 600;
+}
+
+.detail-value.yield {
+    color: #059669;
+    font-size: 1.1rem;
+}
+
+.rec-rationale {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #E5E7EB;
+}
+
+.rec-rationale strong {
+    color: #374151;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.rec-rationale p {
+    color: #6B7280;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.alert {
+    padding: 0.875rem;
+    border-radius: 8px;
+    margin-top: 1rem;
+}
+
+.alert-danger {
+    background-color: #FEE2E2;
+    color: #991B1B;
+    border: 1px solid #FCA5A5;
+}
+
+.alert-info {
+    background-color: #DBEAFE;
+    color: #1E40AF;
+    border: 1px solid #93C5FD;
+}
+
+.alert-info a {
+    color: #1E40AF;
+    text-decoration: underline;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+    .recommendations-container {
+        padding: 1rem;
+    }
+
+    .page-title {
+        font-size: 1.75rem;
+    }
+
+    .form-card {
+        padding: 1.5rem;
+    }
+
+    .recommendations-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-control {
+        font-size: 16px; /* Prevents zoom on iOS */
+    }
+}
+
+@media (max-width: 480px) {
+    .recommendation-card {
+        padding: 1rem;
+    }
+
+    .rec-header h3 {
+        font-size: 1.25rem;
+    }
+}
+

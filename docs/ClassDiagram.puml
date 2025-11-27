@@ -1,0 +1,175 @@
+@startuml EDGAJ_Class_Diagram
+!theme plain
+skinparam classAttributeIconSize 0
+
+title EDGAJ Application - UML Class Diagram
+
+' ============================================
+' Inheritance Hierarchy (BaseEntity)
+' ============================================
+abstract class BaseEntity {
+    +int Id
+    +DateTime CreatedAt
+    +DateTime? UpdatedAt
+}
+
+class UserProfile {
+    +string Name
+    +string Email
+    +RiskTolerance RiskTolerance
+    +decimal InvestmentAmount
+    +ICollection<Recommendation> Recommendations
+}
+
+class Stock {
+    +string TickerSymbol
+    +string CompanyName
+    +string Sector
+    +decimal DividendYield
+    +RiskLevel RiskLevel
+    +string Description
+    +ICollection<Recommendation> Recommendations
+}
+
+class Recommendation {
+    +int UserProfileId
+    +int StockId
+    +string Rationale
+    +UserProfile UserProfile
+    +Stock Stock
+}
+
+class SpendingProfile {
+    +int UserProfileId
+    +decimal DiningOut
+    +decimal CoffeeShops
+    +decimal GasTransportation
+    +decimal Groceries
+    +decimal Entertainment
+    +decimal Shopping
+    +decimal MonthlyExpenses
+    +UserProfile UserProfile
+}
+
+' Inheritance relationships
+BaseEntity <|-- UserProfile
+BaseEntity <|-- Stock
+BaseEntity <|-- Recommendation
+BaseEntity <|-- SpendingProfile
+
+' ============================================
+' Strategy Pattern (Polymorphism)
+' ============================================
+interface IRecommendationStrategy {
+    +GetRecommendations(List<Stock>, UserProfile) : List<(Stock, string)>
+}
+
+class ConservativeStrategy {
+    +GetRecommendations(List<Stock>, UserProfile) : List<(Stock, string)>
+}
+
+class ModerateStrategy {
+    +GetRecommendations(List<Stock>, UserProfile) : List<(Stock, string)>
+}
+
+class AggressiveStrategy {
+    +GetRecommendations(List<Stock>, UserProfile) : List<(Stock, string)>
+}
+
+' Implementation relationships
+IRecommendationStrategy <|.. ConservativeStrategy
+IRecommendationStrategy <|.. ModerateStrategy
+IRecommendationStrategy <|.. AggressiveStrategy
+
+' ============================================
+' Service Classes (Encapsulation)
+' ============================================
+class AuthenticationService {
+    -IConfiguration _configuration
+    -bool _isAuthenticated
+    -string _currentUsername
+    +bool IsAuthenticated
+    +string CurrentUsername
+    +ValidateCredentials(string, string) : bool
+    +Logout() : void
+}
+
+class UserProfileService {
+    -ApplicationDbContext _context
+    +GetAllProfilesAsync() : Task<List<UserProfile>>
+    +GetProfileByIdAsync(int) : Task<UserProfile?>
+    +CreateProfileAsync(UserProfile) : Task<UserProfile>
+    +UpdateProfileAsync(UserProfile) : Task<UserProfile>
+    +DeleteProfileAsync(int) : Task<bool>
+    +ValidateEmail(string) : bool
+}
+
+class StockService {
+    -ApplicationDbContext _context
+    +GetAllStocksAsync() : Task<List<Stock>>
+    +SearchStocksAsync(string) : Task<List<Stock>>
+    +GetStockByTickerAsync(string) : Task<Stock?>
+    +TickerExistsAsync(string) : Task<bool>
+}
+
+class RecommendationService {
+    -ApplicationDbContext _context
+    -StockService _stockService
+    -Dictionary<RiskTolerance, IRecommendationStrategy> _strategies
+    +GenerateRecommendationsAsync(int) : Task<List<Recommendation>>
+    +GetRecommendationsByProfileAsync(int) : Task<List<Recommendation>>
+    +GetAllRecommendationsAsync() : Task<List<Recommendation>>
+}
+
+class ReportService {
+    -ApplicationDbContext _context
+    +GeneratePdfReportAsync(int) : Task<byte[]>
+    +GenerateCsvReportAsync(int) : Task<byte[]>
+}
+
+class ApplicationDbContext {
+    +DbSet<UserProfile> UserProfiles
+    +DbSet<Stock> Stocks
+    +DbSet<Recommendation> Recommendations
+    +DbSet<SpendingProfile> SpendingProfiles
+    +OnModelCreating(ModelBuilder) : void
+}
+
+' ============================================
+' Relationships
+' ============================================
+
+' Associations (One-to-Many)
+UserProfile "1" --> "*" Recommendation : has many
+Stock "1" --> "*" Recommendation : has many
+SpendingProfile --> UserProfile : belongs to
+
+' Dependencies
+RecommendationService ..> IRecommendationStrategy : uses
+RecommendationService --> StockService : depends on
+RecommendationService --> ApplicationDbContext : uses
+UserProfileService --> ApplicationDbContext : uses
+StockService --> ApplicationDbContext : uses
+ReportService --> ApplicationDbContext : uses
+AuthenticationService ..> IConfiguration : uses
+
+note right of BaseEntity
+    **Inheritance**: All models inherit
+    common properties (Id, CreatedAt, UpdatedAt)
+    demonstrating code reuse and inheritance
+end note
+
+note right of IRecommendationStrategy
+    **Polymorphism**: Strategy pattern allows
+    different recommendation algorithms to be
+    swapped at runtime based on risk tolerance
+end note
+
+note right of RecommendationService
+    **Encapsulation**: Business logic is hidden
+    behind public methods. Private fields and
+    implementation details are not exposed.
+end note
+
+@enduml
+

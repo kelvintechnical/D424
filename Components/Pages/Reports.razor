@@ -1,0 +1,184 @@
+@page "/reports"
+@layout AuthenticatedLayout
+@using EDGAJ.Models
+@using EDGAJ.Services
+@using Microsoft.JSInterop
+@inject UserProfileService ProfileService
+@inject RecommendationService RecommendationService
+@inject ReportService ReportService
+@inject IJSRuntime JSRuntime
+@rendermode InteractiveServer
+
+<PageTitle>Reports - EDGAJ</PageTitle>
+
+<div class="reports-container">
+    <h1 class="page-title">Reports</h1>
+
+    <div class="reports-section">
+        @if (profiles.Any())
+        {
+            <div class="form-card">
+                <h2>Export Recommendations</h2>
+                <div class="form-group">
+                    <label class="form-label">Select a profile to export:</label>
+                    <InputSelect @bind-Value="selectedProfileId" class="form-control">
+                        <option value="0">-- Select a profile --</option>
+                        @foreach (var profile in profiles)
+                        {
+                            <option value="@profile.Id">@profile.Name (@profile.RiskTolerance)</option>
+                        }
+                    </InputSelect>
+                </div>
+
+                <div class="export-buttons">
+                    <button class="btn btn-primary" @onclick="ExportPdf" disabled="@(selectedProfileId == 0 || isExporting)">
+                        @if (isExporting && exportType == "pdf")
+                        {
+                            <span>Generating PDF...</span>
+                        }
+                        else
+                        {
+                            <span>📄 Export PDF</span>
+                        }
+                    </button>
+                    <button class="btn btn-success" @onclick="ExportCsv" disabled="@(selectedProfileId == 0 || isExporting)">
+                        @if (isExporting && exportType == "csv")
+                        {
+                            <span>Generating CSV...</span>
+                        }
+                        else
+                        {
+                            <span>📊 Export CSV</span>
+                        }
+                    </button>
+                </div>
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert alert-danger">@errorMessage</div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info">
+                <p>No profiles found. Please <a href="/profiles">create a profile</a> and generate recommendations first.</p>
+            </div>
+        }
+    </div>
+
+    @if (recommendations.Any())
+    {
+        <div class="recommendations-list">
+            <h2>Past Recommendations</h2>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Profile</th>
+                            <th>Ticker</th>
+                            <th>Company</th>
+                            <th>Yield</th>
+                            <th>Rationale</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var rec in recommendations)
+                        {
+                            <tr>
+                                <td>@rec.CreatedAt.ToString("MM/dd/yyyy")</td>
+                                <td>@rec.UserProfile.Name</td>
+                                <td>@rec.Stock.TickerSymbol</td>
+                                <td>@rec.Stock.CompanyName</td>
+                                <td>@rec.Stock.DividendYield.ToString("F2")%</td>
+                                <td class="rationale-cell">@rec.Rationale</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private List<UserProfile> profiles = new();
+    private List<Recommendation> recommendations = new();
+    private int selectedProfileId = 0;
+    private bool isExporting = false;
+    private string? exportType;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        profiles = await ProfileService.GetAllProfilesAsync();
+        recommendations = await RecommendationService.GetAllRecommendationsAsync();
+    }
+
+    private async Task ExportPdf()
+    {
+        if (selectedProfileId == 0) return;
+
+        isExporting = true;
+        exportType = "pdf";
+        errorMessage = null;
+
+        try
+        {
+            var pdfBytes = await ReportService.GeneratePdfReportAsync(selectedProfileId);
+            var profile = profiles.FirstOrDefault(p => p.Id == selectedProfileId);
+            var fileName = $"EDGAJ_Report_{profile?.Name}_{DateTime.Now:yyyyMMdd}.pdf";
+            
+            await DownloadFile(pdfBytes, fileName, "application/pdf");
+        }
+        catch
+        {
+            errorMessage = "An error occurred while generating the PDF report.";
+        }
+        finally
+        {
+            isExporting = false;
+            exportType = null;
+        }
+    }
+
+    private async Task ExportCsv()
+    {
+        if (selectedProfileId == 0) return;
+
+        isExporting = true;
+        exportType = "csv";
+        errorMessage = null;
+
+        try
+        {
+            var csvBytes = await ReportService.GenerateCsvReportAsync(selectedProfileId);
+            var profile = profiles.FirstOrDefault(p => p.Id == selectedProfileId);
+            var fileName = $"EDGAJ_Report_{profile?.Name}_{DateTime.Now:yyyyMMdd}.csv";
+            
+            await DownloadFile(csvBytes, fileName, "text/csv");
+        }
+        catch
+        {
+            errorMessage = "An error occurred while generating the CSV report.";
+        }
+        finally
+        {
+            isExporting = false;
+            exportType = null;
+        }
+    }
+
+    private async Task DownloadFile(byte[] fileBytes, string fileName, string contentType)
+    {
+        var base64 = Convert.ToBase64String(fileBytes);
+        await JSRuntime.InvokeVoidAsync("downloadFile", fileName, base64, contentType);
+    }
+}
+

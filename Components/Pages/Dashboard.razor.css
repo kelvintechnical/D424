@@ -1,0 +1,505 @@
+.dashboard-container {
+    padding: 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.page-title {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #6B46C1;
+    margin-bottom: 0.5rem;
+}
+
+.page-subtitle {
+    color: #6B7280;
+    font-size: 1.1rem;
+    margin-bottom: 2rem;
+}
+
+/* Hero Metric Card */
+.hero-metric-card {
+    background: linear-gradient(135deg, #6B46C1 0%, #5B21B6 100%);
+    border-radius: 16px;
+    padding: 2.5rem;
+    margin-bottom: 2rem;
+    text-align: center;
+    color: white;
+    box-shadow: 0 4px 20px rgba(107, 70, 193, 0.3);
+}
+
+.hero-metric-card.empty-state {
+    background: linear-gradient(135deg, #808000 0%, #6B6B00 100%);
+}
+
+.hero-label {
+    font-size: 1rem;
+    font-weight: 500;
+    opacity: 0.9;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.hero-value {
+    font-size: 3.5rem;
+    font-weight: bold;
+    margin: 1rem 0;
+    line-height: 1;
+}
+
+.hero-subtext {
+    font-size: 1rem;
+    opacity: 0.8;
+    margin-top: 0.5rem;
+}
+
+/* Goal Progress Card */
+.goal-progress-card {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.goal-progress-card h3 {
+    font-size: 1.5rem;
+    color: #374151;
+    margin-bottom: 1.5rem;
+}
+
+.expense-input-section {
+    margin-bottom: 1.5rem;
+}
+
+.expense-input-section label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #374151;
+}
+
+.input-group {
+    display: flex;
+    align-items: center;
+    max-width: 300px;
+}
+
+.input-prefix {
+    padding: 0.875rem;
+    background-color: #F3F4F6;
+    border: 2px solid #E5E7EB;
+    border-right: none;
+    border-radius: 8px 0 0 8px;
+    font-weight: 600;
+    color: #6B46C1;
+}
+
+.expense-input {
+    flex: 1;
+    padding: 0.875rem;
+    font-size: 1rem;
+    border: 2px solid #E5E7EB;
+    border-left: none;
+    border-radius: 0 8px 8px 0;
+    min-height: 44px;
+}
+
+.expense-input:focus {
+    outline: none;
+    border-color: #6B46C1;
+    box-shadow: 0 0 0 3px rgba(107, 70, 193, 0.1);
+}
+
+.progress-display {
+    margin-top: 1.5rem;
+}
+
+.progress-label {
+    font-size: 1.1rem;
+    color: #374151;
+    margin-bottom: 1rem;
+}
+
+.progress-label strong {
+    color: #6B46C1;
+    font-size: 1.2rem;
+}
+
+.progress-bar-container {
+    width: 100%;
+    height: 24px;
+    background-color: #E5E7EB;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #6B46C1 0%, #808000 100%);
+    transition: width 0.3s ease;
+    border-radius: 12px;
+}
+
+.progress-hint {
+    color: #6B7280;
+    font-style: italic;
+    margin-top: 1rem;
+}
+
+/* Investment Impact Card */
+.impact-card {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border-left: 4px solid #808000;
+}
+
+.impact-card h3 {
+    font-size: 1.5rem;
+    color: #374151;
+    margin-bottom: 1rem;
+}
+
+.impact-content {
+    margin-top: 1rem;
+}
+
+.impact-text {
+    font-size: 1.1rem;
+    color: #374151;
+    line-height: 1.6;
+    margin-bottom: 0.5rem;
+}
+
+.impact-text strong {
+    color: #6B46C1;
+}
+
+.impact-subtext {
+    color: #6B7280;
+    font-style: italic;
+    margin-top: 0.5rem;
+}
+
+/* Spending Insights Card */
+.spending-insights-card {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.spending-insights-card h2 {
+    font-size: 1.75rem;
+    color: #6B46C1;
+    margin-bottom: 0.5rem;
+}
+
+.section-description {
+    color: #6B7280;
+    margin-bottom: 1.5rem;
+    font-size: 1rem;
+}
+
+.spending-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.spending-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.spending-row label {
+    font-weight: 500;
+    color: #374151;
+    font-size: 0.95rem;
+}
+
+.spending-input {
+    padding: 0.875rem;
+    font-size: 1rem;
+    border: 2px solid #E5E7EB;
+    border-radius: 8px;
+    min-height: 44px;
+    width: 100%;
+}
+
+.spending-input:focus {
+    outline: none;
+    border-color: #6B46C1;
+    box-shadow: 0 0 0 3px rgba(107, 70, 193, 0.1);
+}
+
+.insights-results {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 2px solid #E5E7EB;
+}
+
+.insights-results h3 {
+    font-size: 1.5rem;
+    color: #374151;
+    margin-bottom: 1.5rem;
+}
+
+.insight-item {
+    background: #F9FAFB;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    border-left: 4px solid #808000;
+}
+
+.insight-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.insight-category {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.insight-amount {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #6B46C1;
+}
+
+.insight-calculation {
+    font-size: 0.95rem;
+    color: #6B7280;
+    margin-bottom: 1rem;
+    padding: 0.75rem;
+    background: white;
+    border-radius: 6px;
+}
+
+.insight-calculation strong {
+    color: #808000;
+    font-size: 1.1rem;
+}
+
+.insight-stocks {
+    margin-bottom: 0.75rem;
+}
+
+.insight-label {
+    font-weight: 500;
+    color: #6B7280;
+    margin-right: 0.5rem;
+}
+
+.stock-badge {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    background-color: #6B46C1;
+    color: white;
+    border-radius: 12px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-right: 0.5rem;
+    margin-top: 0.25rem;
+}
+
+.insight-benefit {
+    color: #059669;
+    font-weight: 500;
+    font-size: 0.95rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #E5E7EB;
+}
+
+.total-opportunity {
+    background: linear-gradient(135deg, #808000 0%, #6B6B00 100%);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 1.2rem;
+    margin-top: 1.5rem;
+}
+
+/* Stats Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: transform 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.stat-icon {
+    font-size: 2.5rem;
+}
+
+.stat-content h3 {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #6B46C1;
+    margin: 0;
+}
+
+.stat-content p {
+    color: #6B7280;
+    margin: 0.25rem 0 0 0;
+    font-size: 0.95rem;
+}
+
+/* CTA Section */
+.cta-section {
+    margin-top: 2rem;
+    text-align: center;
+}
+
+.cta-section h2 {
+    font-size: 1.75rem;
+    color: #374151;
+    margin-bottom: 1.5rem;
+}
+
+.cta-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.cta-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 2rem;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: all 0.2s;
+    min-height: 44px;
+}
+
+.cta-btn.primary {
+    background-color: #6B46C1;
+    color: white;
+}
+
+.cta-btn.primary:hover {
+    background-color: #5B21B6;
+    color: white;
+    text-decoration: none;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(107, 70, 193, 0.3);
+}
+
+.cta-btn.secondary {
+    background-color: #808000;
+    color: white;
+}
+
+.cta-btn.secondary:hover {
+    background-color: #6B6B00;
+    color: white;
+    text-decoration: none;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(128, 128, 0, 0.3);
+}
+
+.cta-btn span {
+    font-size: 1.2rem;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+    .dashboard-container {
+        padding: 1rem;
+    }
+
+    .page-title {
+        font-size: 1.75rem;
+    }
+
+    .hero-value {
+        font-size: 2.5rem;
+    }
+
+    .hero-metric-card {
+        padding: 2rem 1.5rem;
+    }
+
+    .goal-progress-card,
+    .impact-card,
+    .spending-insights-card {
+        padding: 1.5rem;
+    }
+
+    .spending-form {
+        grid-template-columns: 1fr;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .cta-buttons {
+        flex-direction: column;
+    }
+
+    .cta-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .input-group {
+        max-width: 100%;
+    }
+
+    .spending-input,
+    .expense-input {
+        font-size: 16px; /* Prevents zoom on iOS */
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-value {
+        font-size: 2rem;
+    }
+
+    .insight-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .insight-calculation {
+        font-size: 0.85rem;
+        word-break: break-word;
+    }
+}
